@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+{% load static i18n %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% trans "KUMBHA-SAHAY - AI Assistance for Kumbh Mela" %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2563eb !important;
+        }
+
+        .nav-link {
+            margin: 0 0.5rem;
+            color: #333 !important;
+            transition: color 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #2563eb !important;
+        }
+
+        /* Hero Section */
+        .hero {
+            margin-top: 60px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 800px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(120deg, #ffff00, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .btn-hero-primary {
+            background: #ffff00;
+            color: #667eea;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-hero-primary:hover {
+            background: #fffacd;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 255, 0, 0.3);
+            color: #667eea;
+        }
+
+        .btn-hero-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-hero-secondary:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-3px);
+        }
+
+        /* Info Section */
+        .info-section {
+            padding: 5rem 2rem;
+            background: #f8f9fa;
+        }
+
+        .info-section h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 3rem;
+            text-align: center;
+            color: #333;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .info-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .info-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-card h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .info-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 5rem 2rem;
+            background: white;
+        }
+
+        .features-section h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 3rem;
+            text-align: center;
+            color: #333;
+        }
+
+        .feature-list {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .feature-item-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.5rem;
+        }
+
+        .feature-item-content h4 {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .feature-item-content p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+        }
+
+        .cta-section p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Footer */
+        footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .btn-hero-primary,
+            .btn-hero-secondary {
+                width: 100%;
+            }
+
+            .info-section h2,
+            .features-section h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="#">🌊 {% trans "KUMBHA-SAHAY" %}</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">{% trans "About" %}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">{% trans "Features" %}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'accounts:login' %}">{% trans "Login" %}</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>
+                {% trans "Your Guide to" %}<br>
+                <span class="highlight">{% trans "Kumbh Mela 2026" %}</span>
+            </h1>
+            <p>
+                {% trans "AI-powered assistance for volunteer coordination, live maps, accommodation booking, emergency services, and real-time analytics at Nashik's Ramkund Mela." %}
+            </p>
+            <div class="hero-buttons">
+                <a href="{% url 'accounts:signup_guest' %}" class="btn-hero-primary">{% trans "Get Started" %}</a>
+                <a href="{% url 'accounts:login' %}" class="btn-hero-secondary">{% trans "Sign In" %}</a>
+            </div>
+            <p style="font-size: 0.9rem; opacity: 0.8;">
+                {% trans "New user?" %} <a href="{% url 'accounts:signup_user' %}" style="color: #ffff00; text-decoration: underline;">{% trans "Create an account" %}</a>
+            </p>
+        </div>
+    </section>
+
+    <!-- About Kumbh Section -->
+    <section class="info-section" id="about">
+        <h2>{% trans "Why KUMBHA-SAHAY?" %}</h2>
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="icon">🗺️</div>
+                <h3>{% trans "Live Maps" %}</h3>
+                <p>{% trans "Real-time locations of key sites, medical camps, food courts, and crowd density heatmaps." %}</p>
+            </div>
+            <div class="info-card">
+                <div class="icon">🏨</div>
+                <h3>{% trans "Smart Booking" %}</h3>
+                <p>{% trans "Reserve hotels, tents, and dharamshalas with live availability and instant confirmations." %}</p>
+            </div>
+            <div class="info-card">
+                <div class="icon">🚑</div>
+                <h3>{% trans "Emergency Support" %}</h3>
+                <p>{% trans "24/7 medical assistance, ambulance requests, and emergency hotline access at your fingertips." %}</p>
+            </div>
+            <div class="info-card">
+                <div class="icon">👥</div>
+                <h3>{% trans "Volunteer Network" %}</h3>
+                <p>{% trans "Join thousands of volunteers, get assigned tasks, and contribute to the Mela success." %}</p>
+            </div>
+            <div class="info-card">
+                <div class="icon">🔍</div>
+                <h3>{% trans "People Finder" %}</h3>
+                <p>{% trans "Report and track missing people with AI-assisted search and community support." %}</p>
+            </div>
+            <div class="info-card">
+                <div class="icon">📊</div>
+                <h3>{% trans "Live Analytics" %}</h3>
+                <p>{% trans "Real-time statistics on crowd flow, occupancy rates, and resource allocation." %}</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" id="features">
+        <h2>{% trans "Complete Kumbh Experience" %}</h2>
+        <div class="feature-list">
+            <div class="feature-item">
+                <div class="feature-item-icon">🌐</div>
+                <div class="feature-item-content">
+                    <h4>{% trans "Multi-Language Support" %}</h4>
+                    <p>{% trans "Available in English, Hindi, and Marathi." %}</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-item-icon">🤖</div>
+                <div class="feature-item-content">
+                    <h4>{% trans "AI Assistant" %}</h4>
+                    <p>{% trans "Get instant answers about Aarti times, directions, and services." %}</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-item-icon">⚡</div>
+                <div class="feature-item-content">
+                    <h4>{% trans "Real-Time Updates" %}</h4>
+                    <p>{% trans "Stay informed with live notifications and instant alerts." %}</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-item-icon">🔒</div>
+                <div class="feature-item-content">
+                    <h4>{% trans "Secure & Safe" %}</h4>
+                    <p>{% trans "Your data is protected with industry-standard security." %}</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-item-icon">📱</div>
+                <div class="feature-item-content">
+                    <h4>{% trans "Mobile Ready" %}</h4>
+                    <p>{% trans "Fully responsive design works perfectly on all devices." %}</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-item-icon">🌟</div>
+                <div class="feature-item-content">
+                    <h4>{% trans "Community Driven" %}</h4>
+                    <p>{% trans "Join a network of volunteers and pilgrims worldwide." %}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <h2>{% trans "Ready to Explore Kumbh Mela?" %}</h2>
+        <p>{% trans "Join thousands of pilgrims and volunteers using KUMBHA-SAHAY today." %}</p>
+        <div class="cta-buttons">
+            <a href="{% url 'accounts:signup_guest' %}" class="btn-hero-primary">{% trans "Sign Up as Guest" %}</a>
+            <a href="{% url 'accounts:signup_user' %}" class="btn-hero-secondary">{% trans "Sign Up as User" %}</a>
+            <a href="{% url 'accounts:signup_admin' %}" class="btn-hero-secondary">{% trans "Admin Access" %}</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 {% trans "KUMBHA-SAHAY - AI Based Assistance System for Kumbh Mela" %}</p>
+        <p>{% trans "Making Kumbh Mela safer, smarter, and more accessible for everyone." %}</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

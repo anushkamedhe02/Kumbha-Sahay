@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Report Missing Person - Nashik Kumbh Mela" %}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h2>📢 {% trans "Report Missing Person" %}</h2>
+        <p class="text-muted">{% trans "Please provide as much detail as possible to help us find the missing person." %}</p>
+
+        <form method="POST" enctype="multipart/form-data" class="needs-validation">
+            {% csrf_token %}
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">👤 {% trans "Personal Information" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.name.label_tag }}
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">{{ form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            {{ form.age.label_tag }}
+                            {{ form.age }}
+                            {% if form.age.errors %}
+                                <div class="invalid-feedback d-block">{{ form.age.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            {{ form.gender.label_tag }}
+                            {{ form.gender }}
+                            {% if form.gender.errors %}
+                                <div class="invalid-feedback d-block">{{ form.gender.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if not user.is_staff %}
+                    <div class="mb-3">
+                        {{ form.photo.label_tag }}
+                        {{ form.photo }}
+                        <small class="text-muted">{% trans "Upload a recent, clear photo of the missing person" %}</small>
+                        {% if form.photo.errors %}
+                            <div class="invalid-feedback d-block">{{ form.photo.errors }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        {{ form.description.label_tag }}
+                        {{ form.description }}
+                        <small class="text-muted">{% trans "Height, build, complexion, eye color, hair color, any distinctive features..." %}</small>
+                        {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.identifying_features.label_tag }}
+                        {{ form.identifying_features }}
+                        <small class="text-muted">{% trans "Scars, tattoos, birthmarks, glasses, jewelry..." %}</small>
+                        {% if form.identifying_features.errors %}
+                            <div class="invalid-feedback d-block">{{ form.identifying_features.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">📍 {% trans "Last Seen Location" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {{ form.last_seen_location.label_tag }}
+                        {{ form.last_seen_location }}
+                        <small class="text-muted">{% trans "e.g., Ramkund Ghat, Sula Vineyards area, Pandavleni Caves..." %}</small>
+                        {% if form.last_seen_location.errors %}
+                            <div class="invalid-feedback d-block">{{ form.last_seen_location.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.last_seen_time.label_tag }}
+                        {{ form.last_seen_time }}
+                        {% if form.last_seen_time.errors %}
+                            <div class="invalid-feedback d-block">{{ form.last_seen_time.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.last_seen_description.label_tag }}
+                        {{ form.last_seen_description }}
+                        <small class="text-muted">{% trans "What was the person doing? Who were they with? Any suspicious activities?" %}</small>
+                        {% if form.last_seen_description.errors %}
+                            <div class="invalid-feedback d-block">{{ form.last_seen_description.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">👥 {% trans "Your Contact Information" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {{ form.reporter_name.label_tag }}
+                        {{ form.reporter_name }}
+                        {% if form.reporter_name.errors %}
+                            <div class="invalid-feedback d-block">{{ form.reporter_name.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.reporter_phone.label_tag }}
+                        {{ form.reporter_phone }}
+                        <small class="text-muted">{% trans "We will contact you if we need more information" %}</small>
+                        {% if form.reporter_phone.errors %}
+                            <div class="invalid-feedback d-block">{{ form.reporter_phone.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.reporter_email.label_tag }}
+                        {{ form.reporter_email }}
+                        {% if form.reporter_email.errors %}
+                            <div class="invalid-feedback d-block">{{ form.reporter_email.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.relationship.label_tag }}
+                        {{ form.relationship }}
+                        {% if form.relationship.errors %}
+                            <div class="invalid-feedback d-block">{{ form.relationship.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">🏥 {% trans "Medical & Behavioral Information" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {{ form.medical_conditions.label_tag }}
+                        {{ form.medical_conditions }}
+                        <small class="text-muted">{% trans "Any health conditions, allergies, or medications?" %}</small>
+                        {% if form.medical_conditions.errors %}
+                            <div class="invalid-feedback d-block">{{ form.medical_conditions.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.behavioral_notes.label_tag }}
+                        {{ form.behavioral_notes }}
+                        <small class="text-muted">{% trans "Shy, outgoing, disoriented, confused, scared..." %}</small>
+                        {% if form.behavioral_notes.errors %}
+                            <div class="invalid-feedback d-block">{{ form.behavioral_notes.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-danger btn-lg">📢 {% trans "Report Missing Person" %}</button>
+                <a href="{% url 'missing_person:list' %}" class="btn btn-secondary">{% trans "Cancel" %}</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+form .form-control, form .form-select {
+    margin-top: 5px;
+}
+</style>
+
+{% endblock %}

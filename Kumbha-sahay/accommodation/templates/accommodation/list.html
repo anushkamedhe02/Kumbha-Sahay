@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Available {{ type }}s{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>Available {{ type }}s</h2>
+        <div class="row">
+            {% for acc in accommodations %}
+            <div class="col-md-4">
+                <div class="card mb-3">
+                    {% if not user.is_staff %}
+                        {% if acc.image %}
+                        <img src="{{ acc.image.url }}" class="card-img-top" alt="{{ acc.name }}">
+                        {% endif %}
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ acc.name }}</h5>
+                        <p class="card-text">{{ acc.address|truncatewords:20 }}</p>
+                        <p class="card-text"><strong>Price:</strong> {% if acc.price_per_night %}₹{{ acc.price_per_night }}{% else %}N/A{% endif %}</p>
+                        <p class="card-text"><strong>Available:</strong> {{ acc.available }} / {{ acc.capacity }}</p>
+                        {% if not user.is_staff %}
+                        <a href="{% url 'accommodation:book_accommodation' acc.id %}" class="btn btn-primary">Book</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12"><p>No {{ type }}s found.</p></div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

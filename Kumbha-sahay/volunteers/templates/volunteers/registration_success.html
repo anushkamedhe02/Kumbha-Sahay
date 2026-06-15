@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Registration Successful{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 offset-md-3 text-center mt-5">
+            <div class="alert alert-success alert-lg" role="alert">
+                <h2 class="alert-heading">✅ Registration Successful!</h2>
+                <hr>
+                <p class="mb-2">Dear <strong>{{ volunteer.name }}</strong>,</p>
+                <p>Thank you for registering as a volunteer with KUMBHA-SAHAY!</p>
+                <p class="mb-3">We have received your application and will review your details.</p>
+                <p class="text-muted small">
+                    <strong>Email:</strong> {{ volunteer.email }}<br>
+                    <strong>Phone:</strong> {{ volunteer.phone }}<br>
+                    <strong>Status:</strong> <span class="badge bg-info">{{ volunteer.status }}</span>
+                </p>
+                <hr>
+                <p>You will be notified once your application is approved.</p>
+                <a href="{% url 'home' %}" class="btn btn-primary mt-3">Return to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

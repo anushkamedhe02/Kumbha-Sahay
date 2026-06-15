@@ -1,0 +1,72 @@
+{% extends 'admin_base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Volunteer List" %}{% endblock %}
+
+{% block content %}
+<div id="back-section" style="margin-bottom: 1.5rem;">
+    <button class="btn btn-outline-secondary" onclick="window.location.href='/accounts/admin-dashboard/';" title="Go back to admin dashboard" style="cursor: pointer;">
+        ← {% trans "Back to Admin Dashboard" %}
+    </button>
+</div>
+
+<div class="admin-header">
+    <h1>📋 {% trans "Volunteer Management" %}</h1>
+    <p>{% trans "View and manage all registered volunteers" %}</p>
+</div>
+
+<div class="table-responsive">
+    {% if volunteers %}
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>{% trans "Name" %}</th>
+                <th>{% trans "Email" %}</th>
+                <th>{% trans "Phone" %}</th>
+                <th>{% trans "Skills" %}</th>
+                <th>{% trans "Status" %}</th>
+                <th>{% trans "ID Proof" %}</th>
+                <th>{% trans "Registered" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for volunteer in volunteers %}
+            <tr>
+                <td><strong>{{ volunteer.name }}</strong></td>
+                <td>{{ volunteer.email }}</td>
+                <td>{{ volunteer.phone }}</td>
+                <td>
+                    {% if volunteer.skills %}
+                        <span class="badge bg-info">{{ volunteer.skills|join:", " }}</span>
+                    {% else %}
+                        <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if volunteer.status == 'verified' %}
+                        <span class="badge bg-success">{% trans "Verified" %}</span>
+                    {% elif volunteer.status == 'pending' %}
+                        <span class="badge bg-warning">{% trans "Pending" %}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ volunteer.get_status_display }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if volunteer.id_proof %}
+                    <a href="{{ volunteer.id_proof.url }}" target="_blank" class="btn btn-sm btn-outline-primary">{% trans "View" %}</a>
+                    {% else %}
+                    <span class="text-muted">{% trans "Not uploaded" %}</span>
+                    {% endif %}
+                </td>
+                <td>{{ volunteer.created_at|date:"M d, Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        {% trans "No volunteers registered yet." %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

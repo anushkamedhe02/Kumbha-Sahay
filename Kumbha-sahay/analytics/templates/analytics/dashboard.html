@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>📊 Smart Analytics Dashboard</h2>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3>150</h3>
+                        <p>Total Volunteers</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3>5</h3>
+                        <p>Active Emergencies</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3>Zone A</h3>
+                        <p>Most Crowded Zone</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h3>85%</h3>
+                        <p>Accommodation Occupancy</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <canvas id="volunteerChart"></canvas>
+            </div>
+            <div class="col-md-6">
+                <canvas id="crowdChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx1 = document.getElementById('volunteerChart').getContext('2d');
+const volunteerChart = new Chart(ctx1, {
+    type: 'pie',
+    data: {
+        labels: ['Active', 'Inactive', 'Pending'],
+        datasets: [{
+            data: [100, 30, 20],
+            backgroundColor: ['#28a745', '#dc3545', '#ffc107']
+        }]
+    }
+});
+
+const ctx2 = document.getElementById('crowdChart').getContext('2d');
+const crowdChart = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+        labels: ['Zone A', 'Zone B', 'Zone C', 'Zone D'],
+        datasets: [{
+            label: 'Crowd Density',
+            data: [80, 60, 40, 20],
+            backgroundColor: '#007bff'
+        }]
+    }
+});
+</script>
+{% endblock %}

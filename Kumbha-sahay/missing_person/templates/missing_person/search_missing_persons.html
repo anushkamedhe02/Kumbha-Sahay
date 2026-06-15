@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Advanced Search - Missing Persons" %}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <h2>🔍 {% trans "Advanced Search for Missing Persons" %}</h2>
+
+        <form method="POST" class="card mb-4">
+            {% csrf_token %}
+            
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="name" class="form-label">{% trans "Name" %}</label>
+                        <input type="text" name="name" id="name" class="form-control" placeholder="{% trans 'Enter name...' %}">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="location" class="form-label">{% trans "Last Seen Location" %}</label>
+                        <input type="text" name="location" id="location" class="form-control" placeholder="{% trans 'Ramkund, Sula Vineyards, etc...' %}">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="age_min" class="form-label">{% trans "Minimum Age" %}</label>
+                        <input type="number" name="age_min" id="age_min" class="form-control" placeholder="{% trans 'Min age' %}">
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label for="age_max" class="form-label">{% trans "Maximum Age" %}</label>
+                        <input type="number" name="age_max" id="age_max" class="form-control" placeholder="{% trans 'Max age' %}">
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label for="gender" class="form-label">{% trans "Gender" %}</label>
+                        <select name="gender" id="gender" class="form-select">
+                            <option value="">{% trans "Any" %}</option>
+                            <option value="M">{% trans "Male" %}</option>
+                            <option value="F">{% trans "Female" %}</option>
+                            <option value="Other">{% trans "Other" %}</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label for="status" class="form-label">{% trans "Status" %}</label>
+                        <select name="status" id="status" class="form-select">
+                            <option value="">{% trans "Any" %}</option>
+                            <option value="reported">{% trans "Reported" %}</option>
+                            <option value="searching">{% trans "Searching" %}</option>
+                            <option value="found">{% trans "Found" %}</option>
+                            <option value="closed">{% trans "Case Closed" %}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">🔍 {% trans "Search" %}</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Search Results -->
+        {% if missing_persons %}
+        <h4>{% trans "Search Results" %} ({{ missing_persons.count }})</h4>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>{% trans "Name" %}</th>
+                        <th>{% trans "Age" %}</th>
+                        <th>{% trans "Gender" %}</th>
+                        <th>{% trans "Location" %}</th>
+                        <th>{% trans "Status" %}</th>
+                        <th>{% trans "Reported" %}</th>
+                        <th>{% trans "Actions" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for person in missing_persons %}
+                    <tr>
+                        <td>
+                            {% if not user.is_staff and person.photo %}
+                            <img src="{{ person.photo.url }}" height="30" width="30" style="border-radius: 50%; margin-right: 5px;" alt="{{ person.name }}">
+                            {% endif %}
+                            {{ person.name }}
+                        </td>
+                        <td>{{ person.age }}</td>
+                        <td>{{ person.gender }}</td>
+                        <td>{{ person.last_seen_location }}</td>
+                        <td>
+                            <span class="badge {% if person.status == 'reported' %}bg-warning{% elif person.status == 'searching' %}bg-danger{% elif person.status == 'found' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ person.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ person.reported_date|date:"d M Y" }}</td>
+                        <td>
+                            <a href="{% url 'missing_person:detail' person.pk %}" class="btn btn-sm btn-primary">{% trans "View" %}</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            {% if request.method == 'POST' %}
+            ✓ {% trans "No matching records found. Please try different search criteria." %}
+            {% else %}
+            👤 {% trans "Fill in the search form above to find missing persons." %}
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <a href="{% url 'missing_person:list' %}" class="btn btn-secondary mt-3">← {% trans "Back to List" %}</a>
+    </div>
+</div>
+
+{% endblock %}

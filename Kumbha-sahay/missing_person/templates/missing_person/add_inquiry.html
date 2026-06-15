@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Report Sighting - Missing Person" %}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h2>ℹ️ {% trans "Report Sighting Information" %}</h2>
+        <p class="text-muted">{% trans "If you have seen this person, please provide any information you can. Your information could help reunite them with their family." %}</p>
+
+        <div class="card mb-4 border-info">
+            <div class="card-header bg-info">
+                <h5 class="mb-0 text-white">👤 {{ missing_person.name }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        {% if not user.is_staff and missing_person.photo %}
+                        <img src="{{ missing_person.photo.url }}" class="img-fluid rounded" alt="{{ missing_person.name }}">
+                        {% else %}
+                        <div class="d-flex align-items-center justify-content-center rounded" style="height: 150px; background: #f0f0f0;">
+                            <span style="font-size: 3rem;">👤</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-9">
+                        <p><strong>{% trans "Age:" %}</strong> {{ missing_person.age }} years</p>
+                        <p><strong>{% trans "Gender:" %}</strong> {{ missing_person.gender }}</p>
+                        <p><strong>{% trans "Description:" %}</strong> {{ missing_person.description }}</p>
+                        <p><strong>{% trans "Last Seen:" %}</strong> {{ missing_person.last_seen_location }} on {{ missing_person.last_seen_time|date:"d M Y, H:i" }}</p>
+                        <p><strong>{% trans "Reporter:" %}</strong> {{ missing_person.reporter_name }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" class="needs-validation">
+            {% csrf_token %}
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">👥 {% trans "Your Information" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {{ form.inquirer_name.label_tag }}
+                        {{ form.inquirer_name }}
+                        {% if form.inquirer_name.errors %}
+                            <div class="invalid-feedback d-block">{{ form.inquirer_name.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.inquirer_phone.label_tag }}
+                        {{ form.inquirer_phone }}
+                        <small class="text-muted">{% trans "We will contact you if we need more information" %}</small>
+                        {% if form.inquirer_phone.errors %}
+                            <div class="invalid-feedback d-block">{{ form.inquirer_phone.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">📍 {% trans "Sighting Information" %}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        {{ form.location_spotted.label_tag }}
+                        {{ form.location_spotted }}
+                        <small class="text-muted">{% trans "Where exactly did you see them? (Ramkund area, Sula Vineyards, etc.)" %}</small>
+                        {% if form.location_spotted.errors %}
+                            <div class="invalid-feedback d-block">{{ form.location_spotted.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.spotted_time.label_tag }}
+                        {{ form.spotted_time }}
+                        {% if form.spotted_time.errors %}
+                            <div class="invalid-feedback d-block">{{ form.spotted_time.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.inquiry_text.label_tag }}
+                        {{ form.inquiry_text }}
+                        <small class="text-muted">{% trans "Describe what you saw. What were they wearing? Were they alone? How did they seem?" %}</small>
+                        {% if form.inquiry_text.errors %}
+                            <div class="invalid-feedback d-block">{{ form.inquiry_text.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-success btn-lg">✅ {% trans "Submit Sighting Information" %}</button>
+                <a href="{% url 'missing_person:detail' missing_person.pk %}" class="btn btn-secondary">{% trans "Cancel" %}</a>
+            </div>
+        </form>
+
+        <div class="alert alert-warning mt-4">
+            <strong>⚠️ {% trans "Important:" %}</strong> {% trans "If you believe this person is in immediate danger or you have critical information, please contact local police or emergency services immediately." %}
+        </div>
+    </div>
+</div>
+
+<style>
+form .form-control, form .form-select {
+    margin-top: 5px;
+}
+</style>
+
+{% endblock %}

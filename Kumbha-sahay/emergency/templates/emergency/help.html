@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Emergency Services{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>🚑 Medical & Emergency Module</h2>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Request Ambulance</h5>
+                        <form id="ambulance-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="ambulance">
+                            <div class="mb-2">
+                                <input class="form-control" name="name" placeholder="Your name" required>
+                            </div>
+                            <div class="mb-2">
+                                <input class="form-control" name="phone" placeholder="Phone number" required>
+                            </div>
+                            <div class="mb-2">
+                                <input class="form-control" name="location" placeholder="Location / landmark" required>
+                            </div>
+                            <div class="mb-2">
+                                <textarea class="form-control" name="victim" placeholder="Victim details (age, condition, injuries)"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-danger">Request Ambulance</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Report / Find Medical Camp</h5>
+                        <form id="medical-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="medical">
+                            <div class="mb-2">
+                                <input class="form-control" name="name" placeholder="Your name">
+                            </div>
+                            <div class="mb-2">
+                                <input class="form-control" name="phone" placeholder="Phone number">
+                            </div>
+                            <div class="mb-2">
+                                <input class="form-control" name="location" placeholder="Location / landmark">
+                            </div>
+                            <div class="mb-2">
+                                <textarea class="form-control" name="description" placeholder="Describe the situation or request"></textarea>
+                            </div>
+                            <div class="mb-2">
+                                <select name="priority" class="form-select">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                    <option value="critical">Critical</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-info">Submit & Find Camp</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-4">
+            <h4>Report Emergency</h4>
+            <form id="report-form">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <textarea name="description" class="form-control" rows="3" placeholder="Describe the emergency..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <input class="form-control" name="location" placeholder="Location or landmark">
+                </div>
+                <div class="mb-3">
+                    <input class="form-control" name="phone" placeholder="Contact phone">
+                </div>
+                <button type="submit" class="btn btn-warning">Submit Report</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// helper to post forms via AJAX and show toast
+async function postForm(form) {
+    const data = new FormData(form);
+    const res = await fetch(window.location.href, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: data
+    });
+    return res.json();
+}
+
+document.getElementById('ambulance-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const btn = this.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    const result = await postForm(this);
+    btn.disabled = false;
+    if (result.status === 'ok') {
+        showToast('Ambulance request submitted');
+    } else {
+        showToast('Failed to submit ambulance request');
+    }
+});
+
+document.getElementById('medical-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const btn = this.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    const result = await postForm(this);
+    btn.disabled = false;
+    if (result.status === 'ok') {
+        showToast('Medical request submitted — nearest camp highlighted');
+        // TODO: integrate map highlight
+    } else {
+        showToast('Failed to submit request');
+    }
+});
+
+document.getElementById('report-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const btn = this.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    const result = await postForm(this);
+    btn.disabled = false;
+    if (result.status === 'ok') {
+        showToast('Report submitted');
+    } else {
+        showToast('Failed to submit report');
+    }
+});
+</script>
+{% endblock %}

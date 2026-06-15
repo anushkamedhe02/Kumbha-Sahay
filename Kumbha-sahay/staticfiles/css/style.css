@@ -1,0 +1,81 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f8f9fa;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* Navbar Styling */
+.navbar {
+    position: relative;
+    z-index: 1000;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    color: white !important;
+    letter-spacing: 0.5px;
+}
+
+.nav-link {
+    margin: 0 5px;
+}
+
+.nav-link:hover {
+    color: white !important;
+    opacity: 1 !important;
+}
+
+.dropdown-menu {
+    background: white;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.dropdown-item {
+    color: #333 !important;
+    padding: 8px 16px;
+    transition: background-color 0.3s;
+}
+
+.dropdown-item:hover {
+    background-color: #f0f0f0;
+    color: #333 !important;
+}
+
+.dropdown-item.active {
+    background-color: #2563eb;
+    color: white !important;
+    font-weight: bold;
+}
+
+/* Container Styling */
+.container {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    color: #333;
+}
+
+.jumbotron {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 3rem 2rem;
+}
+
+.card {
+    transition: transform 0.2s;
+    border: none;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    background: white;
+    color: #333;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}

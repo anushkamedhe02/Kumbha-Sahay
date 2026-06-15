@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Confirmed{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="alert alert-success">
+            <h4 class="alert-heading">Booking Submitted</h4>
+            <p>Your booking for <strong>{{ booking.accommodation.name }}</strong> has been submitted. Booking ID: <strong>{{ booking.id }}</strong>.</p>
+            <hr>
+            <p class="mb-0">We will contact you at {{ booking.email }} or {{ booking.phone }} with confirmation details.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

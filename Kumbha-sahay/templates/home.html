@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Home - Nashik KUMBHA-SAHAY - AI Based Assistance System" %}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="jumbotron bg-light p-5 rounded">
+            <h1 class="display-4">🌊 {% trans "Nashik KUMBHA-SAHAY - AI Based Assistance System" %}</h1>
+            <p class="lead">{% trans "AI-powered comprehensive assistance system for Nashik Kumbh Mela with volunteer coordination, live maps, accommodation booking, emergency services, and analytics at Ramkund." %}</p>
+            <hr class="my-4">
+            <p>{% trans "Navigate using the menu above to access different modules for Nashik Kumbh Mela 2026." %}</p>
+        </div>
+    </div>
+</div>
+ 
+{% if not user.is_authenticated %}
+<div class="row mt-3">
+    <div class="col-md-12 text-center">
+        <div class="btn-group" role="group" aria-label="Auth choices">
+            <a href="{% url 'accounts:login' %}" class="btn btn-lg btn-primary">{% trans "Login" %}</a>
+            <a href="{% url 'accounts:signup_guest' %}" class="btn btn-lg btn-outline-primary">{% trans "Sign up as Guest" %}</a>
+            <a href="{% url 'accounts:signup_user' %}" class="btn btn-lg btn-outline-success">{% trans "Sign up as User" %}</a>
+            <a href="{% url 'accounts:signup_admin' %}" class="btn btn-lg btn-outline-danger">{% trans "Sign up as Admin" %}</a>
+        </div>
+        <p class="small text-muted mt-2">{% trans "Choose how you'd like to sign in or create a new account." %}</p>
+    </div>
+</div>
+{% else %}
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="alert alert-light d-flex justify-content-between align-items-center">
+            <div>
+                <strong>{% trans "Welcome" %},</strong> {{ request.user.username }}
+                {% if request.user.is_staff %}
+                <span class="ms-2 text-muted">{% trans "(Administrator)" %}</span>
+                {% endif %}
+            </div>
+            <div>
+                {% if request.user.is_staff %}
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:admin_dashboard' %}">{% trans "Open Admin Dashboard" %}</a>
+                {% else %}
+                <a class="btn btn-sm btn-primary" href="{% url 'volunteers:register' %}">{% trans "Your Profile / Modules" %}</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4 g-3">
+    <div class="col-md-4">
+        <div class="card feature-card feature-volunteer">
+            <div class="card-body d-flex align-items-start">
+                <div class="icon me-3">👥</div>
+                <div>
+                    <h5 class="card-title">{% trans "Volunteer Management" %}</h5>
+                    <p class="card-text">{% trans "Register as volunteer, get assigned tasks, and track attendance in one place." %}</p>
+                    <a href="{% url 'volunteers:register' %}" class="btn btn-outline-primary btn-sm">{% trans "Go to Volunteers" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card feature-card feature-map">
+            <div class="card-body d-flex align-items-start">
+                <div class="icon me-3">🗺️</div>
+                <div>
+                    <h5 class="card-title">{% trans "Nashik Live Map" %}</h5>
+                    <p class="card-text">{% trans "Live locations of key sites, medical camps, and crowd heatmaps." %}</p>
+                    <a href="{% url 'map:live_map' %}" class="btn btn-outline-success btn-sm">{% trans "View Map" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card feature-card feature-accommodation">
+            <div class="card-body d-flex align-items-start">
+                <div class="icon me-3">🏠</div>
+                <div>
+                    <h5 class="card-title">{% trans "Accommodation Booking" %}</h5>
+                    <p class="card-text">{% trans "Book hotels, tents, and dharamshalas with live availability." %}</p>
+                    <a href="{% url 'accommodation:booking' %}" class="btn btn-primary btn-sm">{% trans "Book Now" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card feature-card feature-missing">
+            <div class="card-body d-flex align-items-start">
+                <div class="icon me-3">🔎</div>
+                <div>
+                    <h5 class="card-title">{% trans "Missing Person Inquiry" %}</h5>
+                    <p class="card-text">{% trans "Report or view missing person cases and provide sightings." %}</p>
+                    <a href="{% url 'missing_person:list' %}" class="btn btn-outline-secondary btn-sm">{% trans "View Cases" %}</a>
+                    {% if not user.is_staff %}
+                    <a href="{% url 'missing_person:report' %}" class="btn btn-danger btn-sm ms-2">{% trans "Report Missing" %}</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card feature-card feature-emergency">
+            <div class="card-body d-flex align-items-start">
+                <div class="icon me-3">🚑</div>
+                <div>
+                    <h5 class="card-title">{% trans "Emergency Services" %}</h5>
+                    <p class="card-text">{% trans "Request ambulance, find medical camps, and report emergencies quickly." %}</p>
+                    <a href="{% url 'emergency:help' %}" class="btn btn-outline-danger btn-sm">{% trans "Get Help" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card feature-card feature-analytics">
+            <div class="card-body d-flex align-items-start">
+                <div class="icon me-3">📊</div>
+                <div>
+                    <h5 class="card-title">{% trans "Analytics Dashboard" %}</h5>
+                    <p class="card-text">{% trans "View statistics on volunteers, crowd and occupancy in a single dashboard." %}</p>
+                    <a href="{% url 'analytics:dashboard' %}" class="btn btn-outline-primary btn-sm">{% trans "View Dashboard" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card feature-card feature-chat">
+            <div class="card-body d-flex align-items-start">
+                <div class="icon me-3">🤖</div>
+                <div>
+                    <h5 class="card-title">{% trans "Chatbot Assistant" %}</h5>
+                    <p class="card-text">{% trans "Ask questions about aarti, medical camps, accommodation and more." %}</p>
+                    <button class="btn btn-primary btn-sm" onclick="openChatbot()">{% trans "Chat Now" %}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chatbot Modal -->
+<div class="modal fade" id="chatbotModal" tabindex="-1" aria-labelledby="chatbotModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="chatbotModalLabel">🤖 KUMBHA-SAHAY Chatbot</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="chat-messages" style="height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; margin-bottom: 10px;">
+                    <div class="message bot-message">
+                        <strong>KUMBHA-SAHAY:</strong> Hello! I'm your AI assistant for Kumbh Mela. How can I help you today?
+                    </div>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="chat-input" class="form-control" placeholder="Ask me about aarti, medical camps, accommodation..." onkeypress="handleKeyPress(event)">
+                    <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">Try asking: "Where is aarti?", "Medical camp location?", "Accommodation available?"</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openChatbot() {
+    var modal = new bootstrap.Modal(document.getElementById('chatbotModal'));
+    modal.show();
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendMessage();
+    }
+}
+
+function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const message = input.value.trim();
+    
+    if (message === '') return;
+    
+    // Add user message
+    addMessage('user', message);
+    
+    // Clear input
+    input.value = '';
+    
+    // Get bot response
+    const response = getBotResponse(message);
+    setTimeout(() => addMessage('bot', response), 500);
+}
+
+function addMessage(sender, message) {
+    const chatMessages = document.getElementById('chat-messages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}-message`;
+    
+    if (sender === 'bot') {
+        messageDiv.innerHTML = `<strong>KUMBHA-SAHAY:</strong> ${message}`;
+    } else {
+        messageDiv.innerHTML = `<strong>You:</strong> ${message}`;
+    }
+    
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function getBotResponse(message) {
+    const lowerMessage = message.toLowerCase();
+    
+    // Aarti related
+    if (lowerMessage.includes('aarti') || lowerMessage.includes('arti') || lowerMessage.includes('ramkund')) {
+        return "🟡 The main Aarti is currently happening at Ramkund Ghat, Nashik. Live location: 19.9975°N, 73.7898°E. This is the holiest bathing ghat for Nashik Kumbh Mela. You can also view it on the Live Map section.";
+    }
+
+    // Medical camp related
+    if (lowerMessage.includes('medical') || lowerMessage.includes('doctor') || lowerMessage.includes('hospital')) {
+        return "🔵 The nearest medical camp is at Medical Camp A near Ramkund, coordinates: 19.9950°N, 73.7920°E. Emergency contact: +91-1234567890. We have 3 medical camps around Nashik Kumbh Mela area. Check the Live Map for all medical facilities.";
+    }
+
+    // Accommodation related
+    if (lowerMessage.includes('accommodation') || lowerMessage.includes('hotel') || lowerMessage.includes('stay') || lowerMessage.includes('room')) {
+        return "🏠 Accommodation is available in Nashik! Check our Accommodation section for hotels near Sula Vineyards, tents, and dharamshalas. Current availability: Hotels (85%), Tents (60%), Dharamshalas (90%). Popular areas: Sula Vineyards and Pandavleni Caves vicinity.";
+    }
+
+    // Crowd status
+    if (lowerMessage.includes('crowd') || lowerMessage.includes('people') || lowerMessage.includes('busy')) {
+        return "👥 Current crowd status at Nashik Kumbh Mela: Ramkund Area (High - 90% capacity), Sula Vineyards Zone (Medium - 70% capacity), Pandavleni Area (Low - 40% capacity). Please avoid Ramkund during peak hours (6-8 AM & 5-7 PM). Check Live Map for real-time crowd heatmaps.";
+    }
+    
+    // Emergency
+    if (lowerMessage.includes('emergency') || lowerMessage.includes('help') || lowerMessage.includes('ambulance')) {
+        return "🚑 For emergencies, call +91-1234567890 or use our Emergency section. Ambulance service is available 24/7. Location: Emergency Zone, coordinates: 25.4258°N, 81.8363°E.";
+    }
+    
+    // Food/Water
+    if (lowerMessage.includes('food') || lowerMessage.includes('water') || lowerMessage.includes('eat') || lowerMessage.includes('drink')) {
+        return "🍛 Free food counters are available at Food Zone A (25.4358°N, 81.8463°E) and Food Zone B (25.4458°N, 81.8563°E). Clean drinking water stations are marked on the Live Map.";
+    }
+    
+    // Police/Security
+    if (lowerMessage.includes('police') || lowerMessage.includes('security') || lowerMessage.includes('help desk')) {
+        return "👮 Police help desk is located at Security Zone (25.4258°N, 81.8363°E). Contact: +91-9876543210. All police stations are marked on the Live Map.";
+    }
+    
+    // General responses
+    if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+        return "Hello! Welcome to KUMBHA-SAHAY. I'm here to help you with information about Kumbh Mela facilities, locations, and services. What would you like to know?";
+    }
+    
+    if (lowerMessage.includes('thank') || lowerMessage.includes('thanks')) {
+        return "You're welcome! Stay safe and enjoy the spiritual experience at Kumbh Mela. 🕉️";
+    }
+    
+    // Default response
+    return "I'm sorry, I didn't understand that. Please try asking about: aarti locations, medical camps, accommodation, crowd status, emergency services, food/water, or police help. You can also check our Live Map section for detailed information!";
+}
+</script>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{{ missing_person.name }} - Missing Person Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2>👤 {{ missing_person.name }}</h2>
+        
+        <div class="row mb-4">
+            <div class="col-md-4">
+                {% if not user.is_staff and missing_person.photo %}
+                <img src="{{ missing_person.photo.url }}" class="img-fluid rounded" alt="{{ missing_person.name }}" style="max-height: 400px;">
+                {% else %}
+                <div class="d-flex align-items-center justify-content-center rounded" style="height: 400px; background: #f0f0f0;">
+                    <span style="font-size: 5rem;">👤</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-8">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">📋 {% trans "Status & Details" %}</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <strong>{% trans "Status:" %}</strong>
+                            <span class="badge {% if missing_person.status == 'reported' %}bg-warning{% elif missing_person.status == 'searching' %}bg-danger{% elif missing_person.status == 'found' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ missing_person.get_status_display }}
+                            </span>
+                        </div>
+                        <p class="mb-2"><strong>{% trans "Age:" %}</strong> {{ missing_person.age }} years</p>
+                        <p class="mb-2"><strong>{% trans "Gender:" %}</strong> {{ missing_person.gender }}</p>
+                        <p class="mb-2"><strong>{% trans "Case ID:" %}</strong> <code>#{{ missing_person.id }}</code></p>
+                        <p class="mb-0"><strong>{% trans "Reported:" %}</strong> {{ missing_person.reported_date|date:"d M Y, H:i" }}</p>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">📞 {% trans "Reporter Contact" %}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>{{ missing_person.reporter_name }}</strong> ({{ missing_person.relationship }})</p>
+                        <p class="mb-1">
+                            📞 <a href="tel:{{ missing_person.reporter_phone }}">{{ missing_person.reporter_phone }}</a>
+                        </p>
+                        {% if missing_person.reporter_email %}
+                        <p class="mb-0">
+                            📧 <a href="mailto:{{ missing_person.reporter_email }}">{{ missing_person.reporter_email }}</a>
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">📝 {% trans "Description" %}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>{{ missing_person.description }}</p>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">📍 {% trans "Last Seen Location" %}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2"><strong>{% trans "Location:" %}</strong> {{ missing_person.last_seen_location }}</p>
+                        <p class="mb-2"><strong>{% trans "Date & Time:" %}</strong> {{ missing_person.last_seen_time|date:"d M Y, H:i" }}</p>
+                        <p><strong>{% trans "Circumstances:" %}</strong></p>
+                        <p>{{ missing_person.last_seen_description }}</p>
+                    </div>
+                </div>
+
+                {% if missing_person.identifying_features %}
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">🔍 {% trans "Identifying Features" %}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>{{ missing_person.identifying_features }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if missing_person.medical_conditions %}
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">🏥 {% trans "Medical Conditions" %}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>{{ missing_person.medical_conditions }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if missing_person.behavioral_notes %}
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">💭 {% trans "Behavioral Notes" %}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>{{ missing_person.behavioral_notes }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if missing_person.status == 'found' %}
+                <div class="alert alert-success mb-3">
+                    <h5>✅ {% trans "Person Found!" %}</h5>
+                    <p class="mb-1"><strong>{% trans "Location:" %}</strong> {{ missing_person.found_location }}</p>
+                    <p class="mb-0"><strong>{% trans "Details:" %}</strong> {{ missing_person.found_description }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Inquiries Section -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">💬 {% trans "Inquiry Reports" %} ({{ inquiries.count }})</h5>
+            </div>
+            <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                {% if inquiries %}
+                    {% for inquiry in inquiries %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <p class="mb-1">
+                            <strong>{{ inquiry.inquirer_name }}</strong><br>
+                            <small class="text-muted">{{ inquiry.created_date|date:"d M, H:i" }}</small>
+                        </p>
+                        <p class="mb-1 small">{{ inquiry.inquiry_text|truncatewords:20 }}</p>
+                        {% if inquiry.location_spotted %}
+                        <p class="mb-0 small">📍 {{ inquiry.location_spotted }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <p class="text-muted">{% trans "No inquiries yet." %}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Active Alerts -->
+        {% if alerts %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">🚨 {% trans "Alerts" %}</h5>
+            </div>
+            <div class="card-body">
+                {% for alert in alerts %}
+                <div class="alert {% if alert.alert_type == 'urgent' %}alert-danger{% elif alert.alert_type == 'normal' %}alert-warning{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
+                    <strong>{{ alert.title }}</strong><br>
+                    <small>{{ alert.message }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Report Sighting Button -->
+        {% if not user.is_staff %}
+        <a href="{% url 'missing_person:add_inquiry' missing_person.pk %}" class="btn btn-success btn-lg w-100 mb-2">
+            ✋ {% trans "Report Sighting" %}
+        </a>
+        {% endif %}
+
+        <!-- Share Button -->
+        <button class="btn btn-secondary w-100 mb-2" onclick="shareCase()">
+            📤 {% trans "Share This Case" %}
+        </button>
+
+        <!-- Back Button -->
+        <a href="{% url 'missing_person:list' %}" class="btn btn-outline-secondary w-100">
+            ← {% trans "Back to List" %}
+        </a>
+    </div>
+</div>
+
+<script>
+function shareCase() {
+    const text = `Help find {{ missing_person.name }}, missing since {{ missing_person.last_seen_time|date:"d M Y" }} at {{ missing_person.last_seen_location }}. Case ID: #{{ missing_person.id }}. Last seen: {{ missing_person.last_seen_time|date:"H:i" }}. Report: {{ request.build_absolute_uri }}`;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('{% trans "Case information copied to clipboard!" %}');
+    });
+}
+</script>
+
+{% endblock %}

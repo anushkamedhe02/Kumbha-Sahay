@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Nashik Kumbh Mela Live Map" %}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<style>
+    #map {
+        height: 700px;
+        width: 100%;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        position: relative;
+        z-index: 1;
+    }
+    .info-panel {
+        background: white;
+        padding: 15px;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        margin-top: 15px;
+    }
+    .facility-item {
+        padding: 10px;
+        margin: 5px 0;
+        background: #f8f9fa;
+        border-left: 4px solid #007bff;
+        cursor: pointer;
+        border-radius: 3px;
+    }
+    .facility-item:hover {
+        background: #e9ecef;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <h2>🗺️ {% trans "Nashik Kumbh Mela Live Map" %}</h2>
+        <div class="alert alert-info">
+            <strong>{% trans "Map Features:" %}</strong>
+            <ul class="mb-0">
+                <li>{% trans "Interactive Map with real-time location tracking" %}</li>
+                <li>{% trans "All important facilities and locations marked" %}</li>
+                <li>{% trans "Easy navigation to medical camps, accommodations, and more" %}</li>
+                <li>{% trans "Quick access to emergency services" %}</li>
+            </ul>
+        </div>
+
+        <!-- Map Container -->
+        <div id="map"></div>
+
+        <div class="mt-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>{% trans "Quick Actions" %}</h5>
+                    <button class="btn btn-primary mb-2 w-100" onclick="getCurrentLocation()">
+                        📍 {% trans "Find My Location" %}
+                    </button>
+                    <button class="btn btn-success mb-2 w-100" onclick="findNearestMedical()">
+                        🏥 {% trans "Nearest Medical Camp" %}
+                    </button>
+                    <button class="btn btn-warning mb-2 w-100" onclick="showAartiLocation()">
+                        🎇 {% trans "Aarti Location (Ramkund)" %}
+                    </button>
+                    <button class="btn btn-danger mb-2 w-100" onclick="showEmergencyContacts()">
+                        🚨 {% trans "Emergency Contacts" %}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <h5>{% trans "Quick Navigate to:" %}</h5>
+                    <div class="facility-item" onclick="navigateToFacility('aarti')">🎇 {% trans "Ramkund Aarti" %}</div>
+                    <div class="facility-item" onclick="navigateToFacility('medical')">🏥 {% trans "Medical Camp A" %}</div>
+                    <div class="facility-item" onclick="navigateToFacility('accommodation')">🏠 {% trans "Main Accommodation" %}</div>
+                    <div class="facility-item" onclick="navigateToFacility('food')">🍽️ {% trans "Free Langar" %}</div>
+                    <div class="facility-item" onclick="navigateToFacility('atm')">🏦 {% trans "ATM Center" %}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details Panel -->
+        <div id="location-details" class="info-panel" style="display: none;">
+            <button type="button" class="btn btn-sm btn-close" onclick="hideLocationDetails()" style="float: right;"></button>
+            <h6 id="location-title"></h6>
+            <p id="location-description"></p>
+        </div>
+
+        <!-- Emergency Contacts Panel -->
+        <div id="emergency-panel" class="info-panel" style="display: none;">
+            <button type="button" class="btn btn-sm btn-close" onclick="hideLocationDetails()" style="float: right;"></button>
+            <h6>{% trans "Emergency Contacts" %}</h6>
+            <ul class="list-unstyled">
+                <li><strong>{% trans "Police:" %}</strong> 100</li>
+                <li><strong>{% trans "Ambulance:" %}</strong> 108</li>
+                <li><strong>{% trans "Fire:" %}</strong> 101</li>
+                <li><strong>{% trans "Medical Camp:" %}</strong> +91-1234567890</li>
+                <li><strong>{% trans "Event Control:" %}</strong> +91-9876543210</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+// Map configuration
+let map;
+let currentLocationMarker;
+let facilityMarkers = [];
+
+// Nashik/Ramkund coordinates
+const NASHIK = { lat: 19.9975, lng: 73.7898 };
+
+// Facilities data
+const facilities = {
+    aarti: {
+        lat: 19.9975,
+        lng: 73.7898,
+        title: '🎇 {% trans "Ramkund Aarti" %}',
+        description: '{% trans "Main Aarti location at Ramkund temple during evening prayer" %}',
+        type: 'spiritual'
+    },
+    medical: {
+        lat: 20.0020,
+        lng: 73.7850,
+        title: '🏥 {% trans "Medical Camp A" %}',
+        description: '{% trans "24/7 emergency medical services, first aid, ambulance at Ramkund area" %}',
+        type: 'medical'
+    },
+    medical2: {
+        lat: 20.0070,
+        lng: 73.7950,
+        title: '🏥 {% trans "Medical Camp B" %}',
+        description: '{% trans "Secondary medical facility near Sula Vineyards area" %}',
+        type: 'medical'
+    },
+    medical3: {
+        lat: 19.9920,
+        lng: 73.7950,
+        title: '🏥 {% trans "Medical Camp C" %}',
+        description: '{% trans "Emergency care facility near Pandavleni Caves" %}',
+        type: 'medical'
+    },
+    police: {
+        lat: 19.9980,
+        lng: 73.7870,
+        title: '👮 {% trans "Police Help Desk" %}',
+        description: '{% trans "Emergency assistance, lost & found, complaint registration" %}',
+        type: 'security'
+    },
+    accommodation: {
+        lat: 20.0050,
+        lng: 73.7820,
+        title: '🏠 {% trans "Main Accommodation Area" %}',
+        description: '{% trans "Hotels, tents, and dharamshalas for pilgrims near Sula Vineyards" %}',
+        type: 'accommodation'
+    },
+    accommodation2: {
+        lat: 19.9900,
+        lng: 73.7970,
+        title: '🏠 {% trans "Budget Accommodation" %}',
+        description: '{% trans "Affordable tents and dharamshalas near Pandavleni" %}',
+        type: 'accommodation'
+    },
+    food: {
+        lat: 19.9960,
+        lng: 73.7910,
+        title: '🍽️ {% trans "Free Langar" %}',
+        description: '{% trans "Free community kitchen serving meals to all pilgrims" %}',
+        type: 'food'
+    },
+    food2: {
+        lat: 20.0010,
+        lng: 73.7880,
+        title: '🍽️ {% trans "Food Court" %}',
+        description: '{% trans "Paid food services with local Maharashtrian cuisine" %}',
+        type: 'food'
+    },
+    safe_zone: {
+        lat: 19.9930,
+        lng: 73.7940,
+        title: '🟢 {% trans "Family Safe Zone" %}',
+        description: '{% trans "Designated safe area for families and elderly near Pandavleni" %}',
+        type: 'safety'
+    },
+    safe_zone2: {
+        lat: 20.0030,
+        lng: 73.7830,
+        title: '🟢 {% trans "Women Safety Zone" %}',
+        description: '{% trans "Exclusive safe zone for women and children" %}',
+        type: 'safety'
+    },
+    parking: {
+        lat: 20.0080,
+        lng: 73.7800,
+        title: '🚗 {% trans "Main Parking Area" %}',
+        description: '{% trans "Vehicle parking facility near Sula Vineyards entrance" %}',
+        type: 'parking'
+    },
+    atm: {
+        lat: 19.9990,
+        lng: 73.7860,
+        title: '🏦 {% trans "ATM Center" %}',
+        description: '{% trans "24/7 ATM services and banking facilities" %}',
+        type: 'banking'
+    },
+    toilet: {
+        lat: 19.9940,
+        lng: 73.7930,
+        title: '🚻 {% trans "Public Toilets" %}',
+        description: '{% trans "Clean public toilet facilities with running water" %}',
+        type: 'amenity'
+    }
+};
+
+// Initialize map when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    initMap();
+});
+
+// Initialize map with Leaflet
+function initMap() {
+    // Create map centered on Nashik
+    map = L.map('map').setView([NASHIK.lat, NASHIK.lng], 15);
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors',
+        opacity: 0.9
+    }).addTo(map);
+
+    // Add markers for all facilities
+    addFacilityMarkers();
+
+    // Try to get user's location
+    getCurrentLocation();
+}
+
+// Add markers for all facilities
+function addFacilityMarkers() {
+    Object.entries(facilities).forEach(([key, facility]) => {
+        const marker = L.circleMarker(
+            [facility.lat, facility.lng],
+            {
+                radius: 12,
+                fillColor: getColorByType(facility.type),
+                color: '#ffffff',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.8
+            }
+        ).addTo(map);
+
+        // Add popup with facility name
+        marker.bindPopup(
+            `<div style="width: 200px;">
+                <h6>${facility.title}</h6>
+                <p style="font-size: 12px; margin-bottom: 8px;">${facility.description}</p>
+                <button class="btn btn-sm btn-primary w-100" onclick="highlightLocation('${key}')">{% trans "View Details" %}</button>
+            </div>`
+        );
+
+        // Store reference
+        facilityMarkers.push({ key, marker, facility });
+    });
+}
+
+// Get color by facility type
+function getColorByType(type) {
+    const colors = {
+        'spiritual': '#ff6b6b',
+        'medical': '#ff0000',
+        'accommodation': '#4ecdc4',
+        'food': '#f7b731',
+        'security': '#0984e3',
+        'safety': '#00b894',
+        'parking': '#a29bfe',
+        'banking': '#fd79a8',
+        'amenity': '#fdcb6e'
+    };
+    return colors[type] || '#000000';
+}
+
+// Show location details
+function showLocationDetails(title, description, facility) {
+    document.getElementById('location-title').innerHTML = title;
+    document.getElementById('location-description').innerHTML = description;
+    document.getElementById('location-details').style.display = 'block';
+    document.getElementById('emergency-panel').style.display = 'none';
+    
+    if (facility) {
+        map.setView([facility.lat, facility.lng], 17);
+    }
+}
+
+// Hide location details
+function hideLocationDetails() {
+    document.getElementById('location-details').style.display = 'none';
+    document.getElementById('emergency-panel').style.display = 'none';
+}
+
+// Get current location
+function getCurrentLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const loc = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                };
+                
+                // Add user location marker
+                if (currentLocationMarker) {
+                    map.removeLayer(currentLocationMarker);
+                }
+                
+                currentLocationMarker = L.circleMarker([loc.lat, loc.lng], {
+                    radius: 8,
+                    fillColor: '#007bff',
+                    color: '#ffffff',
+                    weight: 3,
+                    opacity: 1,
+                    fillOpacity: 0.9
+                }).addTo(map).bindPopup('📍 {% trans "Your Location" %}');
+                
+                map.setView([loc.lat, loc.lng], 16);
+            },
+            function(error) {
+                // If geolocation fails, use default location
+                console.log('Geolocation failed, using default location');
+                map.setView([NASHIK.lat, NASHIK.lng], 15);
+            }
+        );
+    }
+}
+
+// Navigate to facility
+function navigateToFacility(facilityKey) {
+    const facility = facilities[facilityKey];
+    if (facility) {
+        showLocationDetails(facility.title, facility.description, facility);
+    }
+}
+
+// Highlight location
+function highlightLocation(facilityKey) {
+    const facility = facilities[facilityKey];
+    if (facility) {
+        showLocationDetails(facility.title, facility.description, facility);
+    }
+}
+
+// Find nearest medical
+function findNearestMedical() {
+    const medicalFacilities = Object.entries(facilities)
+        .filter(([key, f]) => f.type === 'medical')
+        .map(([key, f]) => ({ key, ...f }));
+    
+    if (medicalFacilities.length > 0) {
+        navigateToFacility(medicalFacilities[0].key);
+    }
+}
+
+// Show Aarti location
+function showAartiLocation() {
+    navigateToFacility('aarti');
+}
+
+// Show emergency contacts
+function showEmergencyContacts() {
+    document.getElementById('location-details').style.display = 'none';
+    document.getElementById('emergency-panel').style.display = 'block';
+}
+</script>
+
+{% endblock %}

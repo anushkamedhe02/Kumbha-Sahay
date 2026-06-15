@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Volunteer Registration{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h2>👥 Volunteer Registration</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="name" class="form-label">Full Name</label>
+                <input type="text" class="form-control" id="name" name="name" required>
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+            <div class="mb-3">
+                <label for="phone" class="form-label">Phone</label>
+                <input type="tel" class="form-control" id="phone" name="phone" required>
+            </div>
+            <div class="mb-3">
+                <label for="skills" class="form-label">Skills</label>
+                <select class="form-select" id="skills" name="skills" multiple size="4" aria-label="Select volunteer skills">
+                    <option value="First Aid">First Aid</option>
+                    <option value="Language Translation">Language Translation</option>
+                    <option value="Crowd Management">Crowd Management</option>
+                    <option value="Technical Support">Technical Support</option>
+                </select>
+                <div class="form-text">Hold Ctrl (Windows) / Cmd (Mac) to select multiple skills.</div>
+            </div>
+            {% if not user.is_staff %}
+            <div class="mb-3">
+                <label for="id_proof" class="form-label">ID Proof Upload</label>
+                <input type="file" class="form-control" id="id_proof" name="id_proof" accept="image/*">
+            </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">Register</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Select2 CDN -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function(){
+        var el = document.getElementById('skills');
+        if(el){
+            $(el).select2({width: '100%'});
+        }
+    });
+</script>
+{% endblock %}

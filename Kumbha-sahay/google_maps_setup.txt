@@ -1,0 +1,21 @@
+# Google Maps API Configuration
+# To use Google Maps, you need to get an API key from Google Cloud Console
+# Visit: https://console.cloud.google.com/google/maps-apis/overview
+# Enable the following APIs:
+# - Maps JavaScript API
+# - Geocoding API
+# - Directions API
+# - Places API (optional)
+# - Distance Matrix API (optional)
+
+# Replace 'YOUR_GOOGLE_MAPS_API_KEY' in the template with your actual API key
+# The key should be kept secret and not committed to version control
+
+# Example API key format: AIzaSyDXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+# For development, you can restrict the API key to:
+# - HTTP referrers: localhost:8000, 127.0.0.1:8000
+# - API restrictions: Maps JavaScript API, Geocoding API
+
+# Cost: Google Maps has a generous free tier (up to 28,000 map loads per month)
+# Additional usage is billed per request

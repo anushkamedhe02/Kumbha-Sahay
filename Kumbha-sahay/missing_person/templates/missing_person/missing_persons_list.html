@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Missing Persons - Nashik Kumbh Mela" %}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>🔍 {% trans "Missing Person Inquiry System" %}</h2>
+        <p class="text-muted">{% trans "Help reunite families at Nashik Kumbh Mela. Search for missing persons or report a sighting." %}</p>
+    </div>
+</div>
+
+<!-- Alert Section -->
+{% if active_alerts %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h5>🚨 {% trans "Active Missing Person Alerts" %}</h5>
+        {% for alert in active_alerts %}
+        <div class="alert {% if alert.alert_type == 'urgent' %}alert-danger{% elif alert.alert_type == 'normal' %}alert-warning{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
+            <strong>{{ alert.title }}</strong> - {{ alert.missing_person.name }}<br>
+            <small>{{ alert.message }}</small>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Search and Filter Section -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">🔎 {% trans "Search Missing Persons" %}</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-6">
+                        <input type="text" name="q" class="form-control" placeholder="{% trans 'Search by name or location...' %}" value="{{ search_query }}">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="status" class="form-select">
+                            <option value="">{% trans "All Status" %}</option>
+                            <option value="reported" {% if status_filter == 'reported' %}selected{% endif %}>{% trans "Reported" %}</option>
+                            <option value="searching" {% if status_filter == 'searching' %}selected{% endif %}>{% trans "Searching" %}</option>
+                            <option value="found" {% if status_filter == 'found' %}selected{% endif %}>{% trans "Found" %}</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">🔍 {% trans "Search" %}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    {% if not user.is_staff %}
+    <div class="col-md-6 mb-2">
+        <a href="{% url 'missing_person:report' %}" class="btn btn-danger btn-lg w-100">
+            📢 {% trans "Report Missing Person" %}
+        </a>
+    </div>
+    {% endif %}
+    <div class="col-md-6 mb-2">
+        <a href="{% url 'missing_person:search' %}" class="btn btn-info btn-lg w-100">
+            🔎 {% trans "Advanced Search" %}
+        </a>
+    </div>
+</div>
+
+<!-- Missing Persons List -->
+<div class="row">
+    <div class="col-md-12">
+        {% if missing_persons %}
+        <h5>{% trans "Missing Persons" %} ({{ missing_persons.count }})</h5>
+        <div class="row">
+            {% for person in missing_persons %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    {% if not user.is_staff and person.photo %}
+                    <img src="{{ person.photo.url }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ person.name }}">
+                    {% else %}
+                    <div class="card-img-top d-flex align-items-center justify-content-center" style="height: 200px; background: #f0f0f0;">
+                        <span style="font-size: 3rem;">👤</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <h6 class="card-title">{{ person.name }}</h6>
+                        <div class="mb-2">
+                            <span class="badge {% if person.status == 'reported' %}bg-warning{% elif person.status == 'searching' %}bg-danger{% elif person.status == 'found' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ person.get_status_display }}
+                            </span>
+                            <span class="badge bg-secondary">{{ person.age }} years</span>
+                            <span class="badge bg-secondary">{{ person.gender }}</span>
+                        </div>
+                        
+                        <p class="card-text small">
+                            <strong>📍 {% trans "Last Seen:" %}</strong> {{ person.last_seen_location }}<br>
+                            <strong>🕐 {% trans "Time:" %}</strong> {{ person.last_seen_time|date:"d M, H:i" }}<br>
+                            <strong>👤 {% trans "Reported by:" %}</strong> {{ person.reporter_name }}<br>
+                            <strong>📞 {% trans "Contact:" %}</strong> <a href="tel:{{ person.reporter_phone }}">{{ person.reporter_phone }}</a>
+                        </p>
+                        
+                        <div class="mt-3">
+                            <a href="{% url 'missing_person:detail' person.pk %}" class="btn btn-sm btn-primary">{% trans "View Details" %}</a>
+                            {% if not user.is_staff %}
+                            <a href="{% url 'missing_person:add_inquiry' person.pk %}" class="btn btn-sm btn-success">{% trans "Report Sighting" %}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info" role="alert">
+            <strong>✓ {% trans "Good News!" %}</strong> {% trans "No missing persons currently listed." %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

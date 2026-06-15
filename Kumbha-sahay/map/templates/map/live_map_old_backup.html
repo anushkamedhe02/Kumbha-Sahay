@@ -1,0 +1,733 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Nashik Kumbh Mela Live Map" %}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2>🗺️ {% trans "Nashik Kumbh Mela Live Map" %}</h2>
+        <div class="alert alert-info">
+            <strong>{% trans "Map Features:" %}</strong>
+            <ul class="mb-0">
+                <li>{% trans "Real-time location tracking with GPS" %}</li>
+                <li>{% trans "Interactive Google Maps with live traffic" %}</li>
+                <li>{% trans "Crowd density heatmaps around Ramkund" %}</li>
+                <li>{% trans "Emergency route planning" %}</li>
+                <li>{% trans "Live directions to facilities" %}</li>
+                <li>{% trans "Nearby places discovery" %}</li>
+            </ul>
+        </div>
+
+        <!-- Location Status -->
+        <div id="location-status" class="alert alert-warning" style="display: none;">
+            <strong>{% trans "Location Access:" %}</strong> {% trans "Getting your current location..." %}
+        </div>
+
+        <!-- Map Container -->
+        <div id="map" style="height: 700px; width: 100%; border: 2px solid #ddd; border-radius: 10px; position: relative; z-index: 1;"></div>
+
+        <div class="mt-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>{% trans "Quick Actions" %}</h5>
+                    <button class="btn btn-primary mb-2" onclick="getCurrentLocation()">
+                        📍 {% trans "Find My Location" %}
+                    </button>
+                    <button class="btn btn-info mb-2" onclick="showNearbyPlaces()">
+                        🗺️ {% trans "Show Nearby Places" %}
+                    </button>
+                    <button class="btn btn-warning mb-2" onclick="showAartiLocation()">
+                        🎇 {% trans "Live Aarti Location" %}
+                    </button>
+                    <button class="btn btn-success mb-2" onclick="findNearestMedical()">
+                        🏥 {% trans "Nearest Medical Camp" %}
+                    </button>
+                    <button class="btn btn-secondary mb-2" onclick="showSafeRoutes()">
+                        🛤️ {% trans "Safe Routes" %}
+                    </button>
+                    <button class="btn btn-danger mb-2" onclick="showEmergencyContacts()">
+                        🚨 {% trans "Emergency Contacts" %}
+                    </button>
+                </div>
+                <div class="col-md-6">
+                    <h5>{% trans "Map Controls" %}</h5>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="traffic-toggle" onchange="toggleTraffic()">
+                        <label class="form-check-label" for="traffic-toggle">
+                            {% trans "Show Live Traffic" %}
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="crowd-toggle" onchange="toggleCrowdHeatmap()" checked>
+                        <label class="form-check-label" for="crowd-toggle">
+                            {% trans "Show Crowd Density" %}
+                        </label>
+                    </div>
+                    <div class="mt-3">
+                        <label for="facility-select">{% trans "Quick Navigate:" %}</label>
+                        <select class="form-select" id="facility-select" onchange="navigateToFacility(this.value)">
+                            <option value="">{% trans "Select Facility" %}</option>
+                            <option value="aarti">🎇 {% trans "Ramkund Aarti" %}</option>
+                            <option value="medical">🏥 {% trans "Medical Camp A" %}</option>
+                            <option value="medical2">🏥 {% trans "Medical Camp B" %}</option>
+                            <option value="medical3">🏥 {% trans "Medical Camp C" %}</option>
+                            <option value="police">👮 {% trans "Police Help Desk" %}</option>
+                            <option value="accommodation">🏠 {% trans "Main Accommodation" %}</option>
+                            <option value="accommodation2">🏠 {% trans "Budget Accommodation" %}</option>
+                            <option value="food">🍽️ {% trans "Free Langar" %}</option>
+                            <option value="food2">🍽️ {% trans "Food Court" %}</option>
+                            <option value="safe_zone">🟢 {% trans "Family Safe Zone" %}</option>
+                            <option value="safe_zone2">🟢 {% trans "Women Safety Zone" %}</option>
+                            <option value="parking">🚗 {% trans "Parking Area" %}</option>
+                            <option value="atm">🏦 {% trans "ATM Center" %}</option>
+                            <option value="toilet">🚻 {% trans "Public Toilets" %}</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Location Details Panel -->
+        <div id="location-details" class="mt-4" style="display: none;">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">📍 {% trans "Location Details" %}</h6>
+                    <button type="button" class="btn-close" onclick="hideLocationDetails()"></button>
+                </div>
+                <div class="card-body">
+                    <div id="location-content">
+                        <!-- Dynamic content will be inserted here -->
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-primary btn-sm" onclick="getDirections()">
+                            🧭 {% trans "Get Directions" %}
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="shareLocation()">
+                            📤 {% trans "Share Location" %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Directions Panel -->
+        <div id="directions-panel" class="mt-4" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">🧭 {% trans "Directions" %}</h6>
+                </div>
+                <div class="card-body">
+                    <div id="directions-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+#map {
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.marker-label {
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 5px;
+    white-space: nowrap;
+}
+
+.crowd-heatmap {
+    opacity: 0.6;
+}
+
+.pulse-marker {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.custom-marker {
+    background: white;
+    border: 2px solid #007bff;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+</style>
+
+<script>
+// Global variables
+let map;
+let userMarker;
+let directionsService;
+let directionsRenderer;
+let trafficLayer;
+let crowdHeatmap;
+let currentLocation = null;
+
+// Kumbh Mela facility locations (Nashik coordinates)
+const facilities = {
+    aarti: {
+        lat: 19.9975,
+        lng: 73.7898,
+        title: '{% trans "Ramkund - Main Aarti Location" %}',
+        icon: '🎇',
+        description: '{% trans "Ramkund Ghat - Main ceremonial site for Aarti ceremonies and holy bath" %}',
+        type: 'religious'
+    },
+    medical: {
+        lat: 19.9950,
+        lng: 73.7920,
+        title: '{% trans "Medical Camp A" %}',
+        icon: '🏥',
+        description: '{% trans "24/7 emergency medical services, first aid, ambulance at Ramkund area" %}',
+        type: 'medical'
+    },
+    medical2: {
+        lat: 20.0020,
+        lng: 73.7850,
+        title: '{% trans "Medical Camp B" %}',
+        icon: '🏥',
+        description: '{% trans "Secondary medical facility near Sula Vineyards area" %}',
+        type: 'medical'
+    },
+    medical3: {
+        lat: 19.9920,
+        lng: 73.7950,
+        title: '{% trans "Medical Camp C" %}',
+        icon: '🏥',
+        description: '{% trans "Emergency care facility near Pandavleni Caves" %}',
+        type: 'medical'
+    },
+    police: {
+        lat: 19.9980,
+        lng: 73.7870,
+        title: '{% trans "Police Help Desk" %}',
+        icon: '👮',
+        description: '{% trans "Emergency assistance, lost & found, complaint registration" %}',
+        type: 'security'
+    },
+    accommodation: {
+        lat: 20.0050,
+        lng: 73.7820,
+        title: '{% trans "Main Accommodation Area" %}',
+        icon: '🏠',
+        description: '{% trans "Hotels, tents, and dharamshalas for pilgrims near Sula Vineyards" %}',
+        type: 'accommodation'
+    },
+    accommodation2: {
+        lat: 19.9900,
+        lng: 73.7970,
+        title: '{% trans "Budget Accommodation" %}',
+        icon: '🏠',
+        description: '{% trans "Affordable tents and dharamshalas near Pandavleni" %}',
+        type: 'accommodation'
+    },
+    food: {
+        lat: 19.9960,
+        lng: 73.7910,
+        title: '{% trans "Free Langar" %}',
+        icon: '🍽️',
+        description: '{% trans "Free community kitchen serving meals to all pilgrims" %}',
+        type: 'food'
+    },
+    food2: {
+        lat: 20.0010,
+        lng: 73.7880,
+        title: '{% trans "Food Court" %}',
+        icon: '🍽️',
+        description: '{% trans "Paid food services with local Maharashtrian cuisine" %}',
+        type: 'food'
+    },
+    safe_zone: {
+        lat: 19.9930,
+        lng: 73.7940,
+        title: '{% trans "Family Safe Zone" %}',
+        icon: '🟢',
+        description: '{% trans "Designated safe area for families and elderly near Pandavleni" %}',
+        type: 'safety'
+    },
+    safe_zone2: {
+        lat: 20.0030,
+        lng: 73.7830,
+        title: '{% trans "Women Safety Zone" %}',
+        icon: '🟢',
+        description: '{% trans "Exclusive safe zone for women and children" %}',
+        type: 'safety'
+    },
+    parking: {
+        lat: 20.0080,
+        lng: 73.7800,
+        title: '{% trans "Main Parking Area" %}',
+        icon: '🚗',
+        description: '{% trans "Vehicle parking facility near Sula Vineyards entrance" %}',
+        type: 'parking'
+    },
+    atm: {
+        lat: 19.9990,
+        lng: 73.7860,
+        title: '{% trans "ATM Center" %}',
+        icon: '🏦',
+        description: '{% trans "24/7 ATM services and banking facilities" %}',
+        type: 'banking'
+    },
+    toilet: {
+        lat: 19.9940,
+        lng: 73.7930,
+        title: '{% trans "Public Toilets" %}',
+        icon: '🚻',
+        description: '{% trans "Clean public toilet facilities with running water" %}',
+        type: 'amenity'
+    }
+};
+
+// Initialize map
+function initMap() {
+    // Center on Nashik (Ramkund)
+    const nashik = { lat: 19.9975, lng: 73.7898 };
+
+    map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 15,
+        center: nashik,
+        mapTypeId: google.maps.MapTypeId.ROADMAP,
+        styles: [
+            {
+                featureType: 'poi',
+                stylers: [{ visibility: 'off' }]
+            }
+        ]
+    });
+
+    // Initialize services
+    directionsService = new google.maps.DirectionsService();
+    directionsRenderer = new google.maps.DirectionsRenderer({
+        map: map,
+        panel: document.getElementById('directions-content')
+    });
+
+    trafficLayer = new google.maps.TrafficLayer();
+
+    // Add facility markers
+    addFacilityMarkers();
+
+    // Add crowd heatmap
+    addCrowdHeatmap();
+
+    // Try to get user's location
+    getCurrentLocation();
+}
+
+// Add markers for all facilities
+function addFacilityMarkers() {
+    Object.values(facilities).forEach(facility => {
+        const marker = new google.maps.Marker({
+            position: { lat: facility.lat, lng: facility.lng },
+            map: map,
+            title: facility.title,
+            icon: {
+                url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                    <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="20" cy="20" r="18" fill="white" stroke="#007bff" stroke-width="3"/>
+                        <text x="20" y="25" text-anchor="middle" font-size="16">${facility.icon}</text>
+                    </svg>
+                `),
+                scaledSize: new google.maps.Size(40, 40),
+                anchor: new google.maps.Point(20, 40)
+            }
+        });
+
+        // Add click listener
+        marker.addListener('click', () => {
+            showLocationDetails(facility.title, facility.description, facility);
+        });
+
+        // Add label
+        const label = new google.maps.Marker({
+            position: { lat: facility.lat, lng: facility.lng },
+            map: map,
+            icon: {
+                url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                    <div style="background: rgba(0,0,0,0.8); color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; margin-top: 35px;">${facility.title}</div>
+                `),
+                scaledSize: new google.maps.Size(1, 1)
+            },
+            label: {
+                text: facility.title,
+                color: 'white',
+                fontSize: '12px',
+                fontWeight: 'bold'
+            }
+        });
+    });
+}
+
+// Add crowd density heatmap
+function addCrowdHeatmap() {
+    const crowdData = [
+        { location: new google.maps.LatLng(19.9975, 73.7898), weight: 100 }, // High crowd at Ramkund
+        { location: new google.maps.LatLng(19.9950, 73.7920), weight: 80 },  // High crowd at medical camp
+        { location: new google.maps.LatLng(20.0050, 73.7820), weight: 60 },  // Medium crowd at accommodation
+        { location: new google.maps.LatLng(19.9960, 73.7910), weight: 70 },  // Medium crowd at langar
+        { location: new google.maps.LatLng(19.9930, 73.7940), weight: 40 },  // Low crowd at safe zone
+        { location: new google.maps.LatLng(20.0020, 73.7850), weight: 50 },  // Medium crowd
+    ];
+
+    crowdHeatmap = new google.maps.visualization.HeatmapLayer({
+        data: crowdData,
+        map: map,
+        radius: 60,
+        opacity: 0.6,
+        gradient: [
+            'rgba(0, 255, 0, 0)',
+            'rgba(255, 255, 0, 1)',
+            'rgba(255, 165, 0, 1)',
+            'rgba(255, 0, 0, 1)'
+        ]
+    });
+}
+
+// Get user's current location
+function getCurrentLocation() {
+    const statusDiv = document.getElementById('location-status');
+    statusDiv.style.display = 'block';
+    statusDiv.className = 'alert alert-warning';
+    statusDiv.innerHTML = '<strong>{% trans "Location Access:" %}</strong> {% trans "Getting your current location..." %}';
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                currentLocation = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                };
+
+                // Add user marker
+                if (userMarker) {
+                    userMarker.setMap(null);
+                }
+
+                userMarker = new google.maps.Marker({
+                    position: currentLocation,
+                    map: map,
+                    title: '{% trans "Your Location" %}',
+                    icon: {
+                        url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                            <svg width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="15" cy="15" r="12" fill="#007bff" stroke="white" stroke-width="3"/>
+                                <circle cx="15" cy="15" r="6" fill="white"/>
+                            </svg>
+                        `),
+                        scaledSize: new google.maps.Size(30, 30),
+                        anchor: new google.maps.Point(15, 15)
+                    },
+                    animation: google.maps.Animation.BOUNCE
+                });
+
+                // Center map on user location
+                map.setCenter(currentLocation);
+                map.setZoom(15);
+
+                statusDiv.className = 'alert alert-success';
+                statusDiv.innerHTML = '<strong>{% trans "Location Found:" %}</strong> {% trans "Your location has been marked on the map." %}';
+
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 3000);
+            },
+            (error) => {
+                console.error('Geolocation error:', error);
+                statusDiv.className = 'alert alert-danger';
+                statusDiv.innerHTML = '<strong>{% trans "Location Error:" %}</strong> {% trans "Unable to get your location. Please enable location services and refresh the page." %}';
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 300000
+            }
+        );
+    } else {
+        statusDiv.className = 'alert alert-danger';
+        statusDiv.innerHTML = '<strong>{% trans "Location Error:" %}</strong> {% trans "Geolocation is not supported by this browser." %}';
+    }
+}
+
+// Show location details
+function showLocationDetails(title, description, facility = null) {
+    const detailsDiv = document.getElementById('location-details');
+    const contentDiv = document.getElementById('location-content');
+
+    let content = `<h6>${title}</h6><p>${description}</p>`;
+
+    if (facility) {
+        content += `<p><strong>{% trans "Coordinates:" %}</strong> ${facility.lat.toFixed(4)}°, ${facility.lng.toFixed(4)}°</p>`;
+        content += `<p><strong>{% trans "Type:" %}</strong> ${facility.type}</p>`;
+    }
+
+    contentDiv.innerHTML = content;
+    detailsDiv.style.display = 'block';
+    detailsDiv.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Hide location details
+function hideLocationDetails() {
+    document.getElementById('location-details').style.display = 'none';
+}
+
+// Get directions to current location details
+function getDirections() {
+    if (!currentLocation) {
+        alert('{% trans "Please enable location services first to get directions." %}');
+        return;
+    }
+
+    // This would need the destination coordinates from the current location details
+    alert('{% trans "Directions feature coming soon! For now, use Google Maps app for turn-by-turn directions." %}');
+}
+
+// Get directions to a specific place
+function getDirectionsToPlace(lat, lng) {
+    if (!currentLocation) {
+        alert('{% trans "Please enable location services first to get directions." %}');
+        return;
+    }
+
+    const destination = { lat: lat, lng: lng };
+
+    const request = {
+        origin: currentLocation,
+        destination: destination,
+        travelMode: google.maps.TravelMode.WALKING
+    };
+
+    directionsService.route(request, (result, status) => {
+        if (status === google.maps.DirectionsStatus.OK) {
+            directionsRenderer.setDirections(result);
+            document.getElementById('directions-panel').style.display = 'block';
+
+            // Scroll to directions
+            document.getElementById('directions-panel').scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alert('{% trans "Directions request failed. Please try again." %}');
+        }
+    });
+}
+
+// Share location
+function shareLocation() {
+    if (!currentLocation) {
+        alert('{% trans "Location not available." %}');
+        return;
+    }
+
+    const shareText = `{% trans "My location at Kumbh Mela:" %} https://maps.google.com/?q=${currentLocation.lat},${currentLocation.lng}`;
+    navigator.clipboard.writeText(shareText).then(() => {
+        alert('{% trans "Location link copied to clipboard!" %}');
+    });
+}
+
+// Toggle traffic layer
+function toggleTraffic() {
+    const checkbox = document.getElementById('traffic-toggle');
+    if (checkbox.checked) {
+        trafficLayer.setMap(map);
+    } else {
+        trafficLayer.setMap(null);
+    }
+}
+
+// Toggle crowd heatmap
+function toggleCrowdHeatmap() {
+    const checkbox = document.getElementById('crowd-toggle');
+    if (checkbox.checked) {
+        crowdHeatmap.setMap(map);
+    } else {
+        crowdHeatmap.setMap(null);
+    }
+}
+
+// Navigate to specific facility
+function navigateToFacility(facilityKey) {
+    if (!facilityKey) return;
+
+    const facility = facilities[facilityKey];
+    if (facility) {
+        map.setCenter({ lat: facility.lat, lng: facility.lng });
+        map.setZoom(16);
+        showLocationDetails(facility.title, facility.description, facility);
+    }
+}
+
+// Quick action functions
+function showNearbyPlaces() {
+    if (!currentLocation) {
+        alert('{% trans "Please enable location services first to see nearby places." %}');
+        getCurrentLocation();
+        return;
+    }
+
+    // Clear existing markers and add distance info
+    let nearbyPlaces = [];
+    const maxDistance = 2000; // 2km radius
+
+    Object.values(facilities).forEach(facility => {
+        const distance = google.maps.geometry.spherical.computeDistanceBetween(
+            new google.maps.LatLng(currentLocation.lat, currentLocation.lng),
+            new google.maps.LatLng(facility.lat, facility.lng)
+        );
+
+        if (distance <= maxDistance) {
+            nearbyPlaces.push({
+                ...facility,
+                distance: Math.round(distance),
+                walkingTime: Math.round(distance / 80) // Rough walking time in minutes (80m/min average)
+            });
+        }
+    });
+
+    // Sort by distance
+    nearbyPlaces.sort((a, b) => a.distance - b.distance);
+
+    // Create info window with nearby places
+    let content = `<h6>{% trans "Places Near You" %}</h6>`;
+    content += `<p class="text-muted">{% trans "Within 2km of your location" %}</p>`;
+    content += `<div style="max-height: 300px; overflow-y: auto;">`;
+
+    nearbyPlaces.forEach((place, index) => {
+        const distanceText = place.distance < 1000 ?
+            `${place.distance}m away` :
+            `${(place.distance/1000).toFixed(1)}km away`;
+
+        content += `
+            <div class="nearby-place-item mb-2 p-2 border rounded" style="cursor: pointer;" onclick="navigateToFacility('${Object.keys(facilities).find(key => facilities[key] === place)}')">
+                <div class="d-flex align-items-center">
+                    <span class="me-2">${place.icon}</span>
+                    <div class="flex-grow-1">
+                        <strong>${place.title}</strong><br>
+                        <small class="text-muted">${distanceText} • ~${place.walkingTime} min walk</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation(); getDirectionsToPlace(${place.lat}, ${place.lng})">
+                        🧭
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+
+    content += `</div>`;
+
+    // Show in location details panel
+    showLocationDetails('{% trans "Nearby Places" %}', content);
+
+    // Also center map on user location and adjust zoom
+    map.setCenter(currentLocation);
+    map.setZoom(16);
+}
+
+function showAartiLocation() {
+    navigateToFacility('aarti');
+}
+
+function findNearestMedical() {
+    // Find closest medical facility
+    if (!currentLocation) {
+        navigateToFacility('medical');
+        return;
+    }
+
+    let nearest = null;
+    let minDistance = Infinity;
+
+    Object.values(facilities).forEach(facility => {
+        if (facility.type === 'medical') {
+            const distance = google.maps.geometry.spherical.computeDistanceBetween(
+                new google.maps.LatLng(currentLocation.lat, currentLocation.lng),
+                new google.maps.LatLng(facility.lat, facility.lng)
+            );
+
+            if (distance < minDistance) {
+                minDistance = distance;
+                nearest = facility;
+            }
+        }
+    });
+
+    if (nearest) {
+        map.setCenter({ lat: nearest.lat, lng: nearest.lng });
+        map.setZoom(16);
+        showLocationDetails(nearest.title, `{% trans "Nearest medical facility" %} - ${nearest.description}`, nearest);
+    }
+}
+
+function showSafeRoutes() {
+    const safeRoutes = [
+        { lat: 25.4280, lng: 81.8430, title: '{% trans "Family Safe Zone" %}' },
+        { lat: 25.4320, lng: 81.8480, title: '{% trans "Emergency Exit Route" %}' },
+        { lat: 25.4400, lng: 81.8520, title: '{% trans "Medical Corridor" %}' }
+    ];
+
+    // Clear existing routes
+    directionsRenderer.setMap(null);
+
+    // Show safe zones
+    safeRoutes.forEach(route => {
+        new google.maps.Marker({
+            position: { lat: route.lat, lng: route.lng },
+            map: map,
+            title: route.title,
+            icon: {
+                url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+                    <svg width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="15" cy="15" r="12" fill="#28a745" stroke="white" stroke-width="3"/>
+                        <text x="15" y="20" text-anchor="middle" font-size="12" fill="white">✓</text>
+                    </svg>
+                `),
+                scaledSize: new google.maps.Size(30, 30)
+            }
+        });
+    });
+
+    showLocationDetails('{% trans "Safe Routes" %}', '{% trans "Green markers show safe zones and emergency routes. Follow these paths during high crowd situations." %}');
+}
+
+function showEmergencyContacts() {
+    const contacts = `
+        <h6>{% trans "Emergency Contacts" %}</h6>
+        <ul class="list-unstyled">
+            <li><strong>{% trans "Police:" %}</strong> 100</li>
+            <li><strong>{% trans "Ambulance:" %}</strong> 108</li>
+            <li><strong>{% trans "Fire:" %}</strong> 101</li>
+            <li><strong>{% trans "Medical Camp:" %}</strong> +91-1234567890</li>
+            <li><strong>{% trans "Event Control:" %}</strong> +91-9876543210</li>
+        </ul>
+    `;
+    showLocationDetails('{% trans "Emergency Contacts" %}', contacts);
+}
+
+// Initialize map when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Load Google Maps API
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&libraries=visualization,geometry&callback=initMap`;
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
+});
+</script>
+{% endblock %}
